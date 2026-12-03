@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kala Art Space Kakkur — An Art Space For you!</title>
+  <link rel="icon" type="image/jpeg" href="./logo.jpg" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="ambient-glow" aria-hidden="true"></div>
+
+  <!-- Admin Login View -->
+  <section id="loginView" class="login-screen">
+    <div class="login-shell">
+      <div class="login-brand-panel">
+        <div class="login-brand-inner">
+          <img src="./logo.jpg" alt="Kala Art Space Kakkur Logo" class="login-logo" />
+          <h1>Kala Art Space Kakkur</h1>
+          <p class="login-tagline">An Art Space For you!</p>
+          <div class="login-disciplines">
+            <span>🎵 Music</span>
+            <span>🎨 Drawing</span>
+            <span>🪈 Flute</span>
+            <span>🥁 Tabla</span>
+            <span>🪘 Mridangam</span>
+            <span>🎹 Harmonium</span>
+          </div>
+          <p class="login-desc">
+            Centralized Admin Portal for student admissions, category separation, and monthly fee management.
+          </p>
+        </div>
+      </div>
+
+      <div class="login-form-panel">
+        <div class="login-form-header">
+          <span class="login-pill">ADMIN ACCESS</span>
+          <h2>Sign in to Studio</h2>
+          <p>Enter your administrator username and password to continue.</p>
+        </div>
+
+        <form id="loginForm" class="login-form">
+          <label class="field">
+            <span>Username</span>
+            <input
+              type="text"
+              id="loginUsername"
+              autocomplete="username"
+              placeholder="Enter admin username"
+              required
+            />
+          </label>
+
+          <label class="field">
+            <span>Password</span>
+            <div class="password-input-wrap">
+              <input
+                type="password"
+                id="loginPassword"
+                autocomplete="current-password"
+                placeholder="Enter password"
+                required
+              />
+              <button
+                type="button"
+                id="btnToggleLoginPass"
+                class="btn-pass-eye"
+                aria-label="Show or hide password"
+              >👁</button>
+            </div>
+          </label>
+
+          <div id="loginError" class="form-error hidden"></div>
+
+          <button type="submit" id="btnLoginSubmit" class="btn btn-brand btn-full login-submit-btn">
+            Sign In to Dashboard →
+          </button>
+
+          <div class="login-hint">
+            Default credentials: <code>admin</code> / <code>kala@123</code> (you can change your password after signing in).
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <div id="appShell" class="app-shell hidden">
+    <!-- Mobile Backdrop -->
+    <div id="sidebarBackdrop" class="sidebar-backdrop hidden"></div>
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="sidebar">
+      <div class="brand-card">
+        <img src="./logo.jpg" alt="Kala Art Space Kakkur Logo" class="brand-logo" />
+        <div class="brand-text">
+          <h1>Kala Art Space</h1>
+          <span>Kakkur • An Art Space For you!</span>
+        </div>
+      </div>
+
+      <div class="sidebar-action">
+        <button id="btnAddStudentSidebar" class="btn btn-brand btn-full">
+          <span class="btn-plus">+</span> Add New Student
+        </button>
+      </div>
+
+      <nav class="nav-group">
+        <div class="nav-label">Studio Views</div>
+        <button class="nav-item active" data-view="students" data-category="All">
+          <span class="nav-icon">✨</span>
+          <span class="nav-title">All Students</span>
+          <span class="nav-badge" id="count-All">0</span>
+        </button>
+        <button class="nav-item" data-view="board" data-category="All">
+          <span class="nav-icon">🎭</span>
+          <span class="nav-title">Separated Categories</span>
+        </button>
+        <button class="nav-item" data-view="fees" data-category="All">
+          <span class="nav-icon">💳</span>
+          <span class="nav-title">Fees &amp; Ledger</span>
+        </button>
+      </nav>
+
+      <nav class="nav-group">
+        <div class="nav-label-row">
+          <div class="nav-label">Art Disciplines</div>
+          <button type="button" id="btnOpenCategoryModal" class="btn-nav-add" title="Add or Manage Art Categories">+ New</button>
+        </div>
+        <div id="categoryNavList"></div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="admin-card">
+          <div class="admin-card-info">
+            <div class="admin-avatar">A</div>
+            <div>
+              <div class="admin-name" id="adminDisplayName">Institute Admin</div>
+              <div class="admin-role" id="adminUsernameBadge">@admin</div>
+            </div>
+          </div>
+          <div class="admin-card-actions">
+            <button type="button" id="btnChangePassword" class="btn-mini-dark" title="Change Password">🔑 Password</button>
+            <button type="button" id="btnLogout" class="btn-mini-dark btn-mini-logout" title="Sign Out">Sign Out</button>
+          </div>
+          <div class="admin-card-actions">
+            <button type="button" id="btnBackupJson" class="btn-mini-dark" title="Download JSON Backup">💾 Backup</button>
+            <button type="button" id="btnRestoreJson" class="btn-mini-dark" title="Restore JSON Backup">📂 Restore</button>
+            <input type="file" id="restoreFileInput" accept="application/json,.json" class="hidden" />
+          </div>
+        </div>
+        <div class="db-pill">
+          <span class="dot"></span> Browser Storage Active (Static Ready)
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="main-area">
+      <!-- Studio Hero Header -->
+      <header class="studio-hero">
+        <div class="hero-top">
+          <div class="topbar-left">
+            <button id="btnMenuToggle" class="btn-icon mobile-only" aria-label="Toggle Menu">☰</button>
+            <div class="hero-badge-logo mobile-only-flex">
+              <img src="./logo.jpg" alt="Kala Art Space" />
+            </div>
+            <div>
+              <div class="hero-eyebrow">KALA ART SPACE KAKKUR • STUDENT &amp; FEE PORTAL</div>
+              <h2 id="pageTitle">All Students</h2>
+              <p id="pageSubtitle" class="subtitle">Manage admissions, art categories, and monthly fees effortlessly</p>
+            </div>
+          </div>
+
+          <div class="topbar-actions">
+            <div class="month-picker-wrap">
+              <button id="btnPrevMonth" class="btn-icon" title="Previous Month">‹</button>
+              <label class="month-label">
+                <span>Fee Month</span>
+                <input type="month" id="monthInput" />
+              </label>
+              <button id="btnNextMonth" class="btn-icon" title="Next Month">›</button>
+            </div>
+
+            <button id="btnOpenWhatsappModal" class="btn btn-whatsapp" title="Send WhatsApp Reminders to Pending Students">
+              💬 WhatsApp Reminders <span class="wa-count-pill" id="waPendingBadge">0</span>
+            </button>
+            <button id="btnOpenImportModal" class="btn btn-glass" title="Upload Excel (.xlsx, .xls) or CSV">
+              📥 Import Excel
+            </button>
+            <button id="btnExportCsv" class="btn btn-glass" title="Download CSV">
+              ⤓ Export CSV
+            </button>
+            <button id="btnAddStudentTop" class="btn btn-brand">
+              + Add Student
+            </button>
+          </div>
+        </div>
+
+        <!-- Quick Category Strip -->
+        <div class="category-strip" id="quickCategoryStrip"></div>
+      </header>
+
+      <!-- KPI Summary Cards -->
+      <section class="kpi-grid" id="kpiGrid">
+        <article class="kpi-card kpi-students">
+          <div class="kpi-head">
+            <span class="kpi-label">Students in View</span>
+            <span class="kpi-icon-box icon-rose">👥</span>
+          </div>
+          <div class="kpi-value" id="kpiStudents">0</div>
+          <div class="kpi-meta" id="kpiStudentsMeta">0 active</div>
+        </article>
+
+        <article class="kpi-card kpi-admission">
+          <div class="kpi-head">
+            <span class="kpi-label">Admission Fees Collected</span>
+            <span class="kpi-icon-box icon-teal">🎓</span>
+          </div>
+          <div class="kpi-value accent-teal" id="kpiAdmCollected">₹0</div>
+          <div class="kpi-progress"><span id="kpiAdmBar" style="width:0%"></span></div>
+          <div class="kpi-meta" id="kpiAdmPending">Pending: ₹0</div>
+        </article>
+
+        <article class="kpi-card kpi-month-paid">
+          <div class="kpi-head">
+            <span class="kpi-label" id="kpiMonthCollectedLabel">Monthly Fee Collected</span>
+            <span class="kpi-icon-box icon-green">✅</span>
+          </div>
+          <div class="kpi-value accent-green" id="kpiMonthCollected">₹0</div>
+          <div class="kpi-progress progress-green"><span id="kpiMonthBar" style="width:0%"></span></div>
+          <div class="kpi-meta" id="kpiMonthPaidCount">0 students paid</div>
+        </article>
+
+        <article class="kpi-card kpi-month-pending">
+          <div class="kpi-head">
+            <span class="kpi-label" id="kpiMonthPendingLabel">Monthly Fee Pending</span>
+            <span class="kpi-icon-box icon-amber">⏳</span>
+          </div>
+          <div class="kpi-value accent-amber" id="kpiMonthPending">₹0</div>
+          <div class="kpi-meta" id="kpiMonthPendingCount">0 students pending</div>
+        </article>
+      </section>
+
+      <!-- Filter Bar -->
+      <section class="toolbar" id="filterToolbar">
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input
+            type="search"
+            id="searchInput"
+            placeholder="Search student name, ID (KAK-001), phone, guardian, or place..."
+          />
+        </div>
+        <div class="filter-controls">
+          <div class="layout-switch" id="layoutSwitch" role="group" aria-label="Display Layout">
+            <button type="button" class="layout-btn active" data-layout="cards" title="Card Gallery View">▦ Cards</button>
+            <button type="button" class="layout-btn" data-layout="table" title="Table View">☰ Table</button>
+          </div>
+          <select id="statusFilter" aria-label="Student Status Filter">
+            <option value="All">All Status</option>
+            <option value="Active">Active Only</option>
+            <option value="Inactive">Inactive Only</option>
+          </select>
+          <select id="feeFilter" aria-label="Fee Status Filter">
+            <option value="All">All Fees</option>
+            <option value="MonthlyPaid">Monthly Paid</option>
+            <option value="MonthlyPending">Monthly Pending</option>
+            <option value="AdmissionPending">Admission Pending</option>
+          </select>
+        </div>
+      </section>
+
+      <!-- Dynamic Content -->
+      <main id="contentArea" class="content-area"></main>
+    </div>
+  </div>
+
+  <!-- Add / Edit Student Modal -->
+  <div id="studentModal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <div class="modal-title-row">
+          <img src="./logo.jpg" alt="" class="modal-mini-logo" />
+          <div>
+            <h3 id="studentModalTitle">Add New Student</h3>
+            <p class="modal-sub">Enter student details, select art categories, and set admission &amp; monthly fees.</p>
+          </div>
+        </div>
+        <button class="btn-icon close-modal" data-close="studentModal" aria-label="Close">✕</button>
+      </div>
+      <form id="studentForm" class="modal-body">
+        <input type="hidden" id="editStudentId" />
+
+        <div class="form-section">
+          <div class="section-title">1. Student &amp; Contact Details</div>
+          <div class="form-grid">
+            <label class="field span-2">
+              <span>Full Name *</span>
+              <input type="text" id="fFullName" required placeholder="e.g., Arjun Menon" />
+            </label>
+            <label class="field">
+              <span>Student ID</span>
+              <input type="text" id="fStudentCode" placeholder="Auto (e.g., KAK-001)" />
+            </label>
+            <label class="field">
+              <span>Phone / WhatsApp</span>
+              <input type="text" id="fPhone" placeholder="e.g., 9876543210" />
+            </label>
+            <label class="field">
+              <span>Parent / Guardian Name</span>
+              <input type="text" id="fGuardian" placeholder="Parent or guardian" />
+            </label>
+            <label class="field">
+              <span>Age</span>
+              <input type="number" id="fAge" min="3" max="100" placeholder="Years" />
+            </label>
+            <label class="field">
+              <span>Place / Address</span>
+              <input type="text" id="fAddress" placeholder="e.g., Kakkur, Kozhikode" />
+            </label>
+            <label class="field">
+              <span>Batch / Timing</span>
+              <input type="text" id="fBatch" placeholder="e.g., Sat-Sun 9:30 AM" />
+            </label>
+            <label class="field">
+              <span>Joining Date</span>
+              <input type="date" id="fJoiningDate" />
+            </label>
+            <label class="field">
+              <span>Status</span>
+              <select id="fStatus">
+                <option value="Active">Active</option>
+                <option value="Inactive">Inactive</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="section-title">2. Art Category * <small>(Select one or more disciplines)</small></div>
+          <div class="category-picker" id="fCategoryPicker"></div>
+          <div class="inline-add-cat">
+            <input type="text" id="inlineNewCatName" maxlength="32" placeholder="Need another category? e.g., Dance, Violin..." />
+            <button type="button" id="btnInlineAddCat" class="btn btn-sm btn-secondary">+ Add Category</button>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="section-title">3. Admission Fee &amp; Monthly Fee Setup</div>
+          <div class="form-grid">
+            <label class="field">
+              <span>Admission Fee Amount (₹)</span>
+              <input type="number" id="fAdmAmount" min="0" step="1" value="500" />
+            </label>
+            <label class="field">
+              <span>Admission Fee Paid (₹)</span>
+              <div class="input-with-btn">
+                <input type="number" id="fAdmPaid" min="0" step="1" value="500" />
+                <button type="button" id="btnFillAdmPaid" class="btn-chip">Full</button>
+              </div>
+            </label>
+            <label class="field">
+              <span>Admission Payment Mode</span>
+              <select id="fAdmMode">
+                <option value="Cash">Cash</option>
+                <option value="UPI">UPI</option>
+                <option value="Bank Transfer">Bank Transfer</option>
+                <option value="Card">Card</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Admission Paid Date</span>
+              <input type="date" id="fAdmDate" />
+            </label>
+
+            <label class="field">
+              <span>Standard Monthly Fee (₹)</span>
+              <input type="number" id="fMonthlyRate" min="0" step="1" value="600" />
+            </label>
+            <label class="field span-3">
+              <span>Notes</span>
+              <input type="text" id="fNotes" placeholder="Optional remarks, instrument owned, skill level..." />
+            </label>
+          </div>
+
+          <div id="initialMonthlyWrap" class="initial-month-box">
+            <label class="checkbox-inline">
+              <input type="checkbox" id="fRecordInitialMonth" checked />
+              <span>Also record monthly fee for <strong id="initialMonthText"></strong> now</span>
+            </label>
+            <div id="initialMonthlyFields" class="form-grid mt-sm">
+              <label class="field">
+                <span>Month</span>
+                <input type="month" id="fInitMonth" />
+              </label>
+              <label class="field">
+                <span>Amount (₹)</span>
+                <input type="number" id="fInitAmount" min="0" step="1" value="600" />
+              </label>
+              <label class="field">
+                <span>Status</span>
+                <select id="fInitStatus">
+                  <option value="Paid">Paid</option>
+                  <option value="Pending">Pending</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Payment Mode</span>
+                <select id="fInitMode">
+                  <option value="Cash">Cash</option>
+                  <option value="UPI">UPI</option>
+                  <option value="Bank Transfer">Bank Transfer</option>
+                  <option value="Card">Card</option>
+                </select>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div id="studentFormError" class="form-error hidden"></div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary close-modal" data-close="studentModal">Cancel</button>
+          <button type="submit" class="btn btn-brand" id="btnSaveStudent">Save Student</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Fee Management Modal -->
+  <div id="feeModal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <div class="modal-title-row">
+          <img src="./logo.jpg" alt="" class="modal-mini-logo" />
+          <div>
+            <h3 id="feeModalTitle">Manage Fees</h3>
+            <p id="feeModalSub" class="modal-sub"></p>
+          </div>
+        </div>
+        <button class="btn-icon close-modal" data-close="feeModal" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body" id="feeModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Printable Receipt Modal -->
+  <div id="receiptModal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal modal-md">
+      <div class="modal-header no-print">
+        <h3>Official Fee Receipt</h3>
+        <button class="btn-icon close-modal" data-close="receiptModal" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body" id="receiptBody"></div>
+      <div class="modal-footer no-print">
+        <button type="button" class="btn btn-secondary close-modal" data-close="receiptModal">Close</button>
+        <button type="button" class="btn btn-brand" id="btnPrintReceipt">🖨 Print Receipt</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Change Password Modal -->
+  <div id="passwordModal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal modal-md">
+      <div class="modal-header">
+        <div class="modal-title-row">
+          <img src="./logo.jpg" alt="" class="modal-mini-logo" />
+          <div>
+            <h3>Change Admin Password</h3>
+            <p class="modal-sub">Update the administrator password for Kala Art Space Kakkur.</p>
+          </div>
+        </div>
+        <button class="btn-icon close-modal" data-close="passwordModal" aria-label="Close">✕</button>
+      </div>
+      <form id="passwordForm" class="modal-body">
+        <div class="form-grid" style="grid-template-columns:1fr">
+          <label class="field">
+            <span>Current Password *</span>
+            <input type="password" id="pCurrent" required autocomplete="current-password" />
+          </label>
+          <label class="field">
+            <span>New Password * (min 6 characters)</span>
+            <input type="password" id="pNew" required minlength="6" autocomplete="new-password" />
+          </label>
+          <label class="field">
+            <span>Confirm New Password *</span>
+            <input type="password" id="pConfirm" required minlength="6" autocomplete="new-password" />
+          </label>
+        </div>
+        <div id="passwordError" class="form-error hidden"></div>
+        <div class="modal-footer" style="margin:14px -22px -18px">
+          <button type="button" class="btn btn-secondary close-modal" data-close="passwordModal">Cancel</button>
+          <button type="submit" class="btn btn-brand">Update Password</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- WhatsApp Pending Fee Reminders Modal -->
+  <div id="whatsappModal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <div class="modal-title-row">
+          <div class="wa-header-icon">💬</div>
+          <div>
+            <h3>WhatsApp Pending Fee Reminders</h3>
+            <p class="modal-sub" id="waModalSub">Send fee reminder messages directly to students on WhatsApp.</p>
+          </div>
+        </div>
+        <button class="btn-icon close-modal" data-close="whatsappModal" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="wa-controls-row">
+          <label class="field">
+            <span>Pending Type</span>
+            <select id="waScopeFilter">
+              <option value="all">All Pending (Monthly + Admission)</option>
+              <option value="monthly">Monthly Fee Pending Only</option>
+              <option value="admission">Admission Fee Pending Only</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Category</span>
+            <select id="waCategoryFilter">
+              <option value="All">All Categories</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Country Code</span>
+            <input type="text" id="waCountryCode" value="91" maxlength="4" placeholder="91" />
+          </label>
+        </div>
+
+        <div class="wa-template-box">
+          <div class="wa-template-head">
+            <span>Message Template</span>
+            <button type="button" id="btnWaResetTemplate" class="btn-chip">Reset Default</button>
+          </div>
+          <textarea id="waTemplateInput" rows="4"></textarea>
+          <div class="wa-placeholders">
+            Variables: <code>{name}</code> <code>{code}</code> <code>{categories}</code> <code>{month}</code> <code>{pending_details}</code> <code>{total_pending}</code>
+          </div>
+        </div>
+
+        <div id="waQueueList" class="wa-queue-list"></div>
+      </div>
+      <div class="modal-footer">
+        <span class="wa-footer-note" id="waFooterNote"></span>
+        <button type="button" class="btn btn-secondary close-modal" data-close="whatsappModal">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Manage Art Categories Modal -->
+  <div id="categoryModal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal modal-md">
+      <div class="modal-header">
+        <div class="modal-title-row">
+          <img src="./logo.jpg" alt="" class="modal-mini-logo" />
+          <div>
+            <h3>Manage Art Categories</h3>
+            <p class="modal-sub">Add new disciplines like Dance, Violin, Guitar, Vocal, or Keyboard.</p>
+          </div>
+        </div>
+        <button class="btn-icon close-modal" data-close="categoryModal" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <form id="categoryForm" class="cat-add-form">
+          <label class="field" style="flex:1">
+            <span>New Category Name *</span>
+            <input type="text" id="newCatName" required maxlength="32" placeholder="e.g., Dance, Violin, Guitar" />
+          </label>
+          <label class="field" style="width:110px">
+            <span>Icon</span>
+            <select id="newCatIcon">
+              <option value="">Auto</option>
+              <option value="💃">💃 Dance</option>
+              <option value="🎻">🎻 Violin</option>
+              <option value="🎸">🎸 Guitar</option>
+              <option value="🎤">🎤 Vocal</option>
+              <option value="🎹">🎹 Keyboard</option>
+              <option value="🪕">🪕 Veena</option>
+              <option value="🖌️">🖌️ Painting</option>
+              <option value="🥁">🥁 Drums</option>
+              <option value="🎭">🎭 Arts</option>
+            </select>
+          </label>
+          <button type="submit" class="btn btn-brand" style="align-self:flex-end">+ Add</button>
+        </form>
+        <div id="categoryFormError" class="form-error hidden"></div>
+        <div id="categoryManageList" class="cat-manage-list"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary close-modal" data-close="categoryModal">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Import Excel / CSV Modal -->
+  <div id="importModal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <div class="modal-title-row">
+          <img src="./logo.jpg" alt="" class="modal-mini-logo" />
+          <div>
+            <h3>Import Students from Excel / CSV</h3>
+            <p class="modal-sub">Upload your existing .xlsx, .xls, or .csv sheet to add all students &amp; fees at once.</p>
+          </div>
+        </div>
+        <button class="btn-icon close-modal" data-close="importModal" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="import-dropzone" id="importDropzone">
+          <input type="file" id="importFileInput" accept=".xlsx,.xls,.csv,.txt" class="hidden" />
+          <div style="font-size:32px">📊</div>
+          <div class="import-drop-title" id="importFileName">Drop your Excel (.xlsx / .xls) or CSV file here</div>
+          <p class="import-drop-sub">No strict column order needed — you can map your columns below.</p>
+          <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+            <button type="button" id="btnChooseImportFile" class="btn btn-brand btn-sm">Choose Excel / CSV File</button>
+            <button type="button" id="btnDownloadSampleCsv" class="btn btn-secondary btn-sm">⤓ Download Sample Template</button>
+          </div>
+        </div>
+
+        <div id="importConfigArea" class="hidden">
+          <div class="import-meta-bar">
+            <label class="field" id="importSheetSelectWrap">
+              <span>Worksheet</span>
+              <select id="importSheetSelect"></select>
+            </label>
+            <label class="field">
+              <span>Default Category (if blank)</span>
+              <select id="importDefaultCat"></select>
+            </label>
+            <label class="field">
+              <span>Default Adm Fee (₹)</span>
+              <input type="number" id="importDefaultAdm" min="0" value="500" />
+            </label>
+            <label class="field">
+              <span>Default Monthly Fee (₹)</span>
+              <input type="number" id="importDefaultMonthly" min="0" value="600" />
+            </label>
+          </div>
+
+          <div class="import-toggles">
+            <label class="checkbox-inline">
+              <input type="checkbox" id="importAutoCategories" checked />
+              <span>Auto-add any new art categories found in Excel (e.g., Dance, Violin)</span>
+            </label>
+            <label class="checkbox-inline">
+              <input type="checkbox" id="importSkipDuplicates" checked />
+              <span>Skip rows if Student ID or Name + Phone already exists</span>
+            </label>
+          </div>
+
+          <div class="section-title" style="margin-top:12px">Map Your Excel Columns</div>
+          <div class="import-map-grid" id="importMappingGrid"></div>
+
+          <div class="section-title" style="margin-top:14px">
+            Preview <small id="importPreviewSummary"></small>
+          </div>
+          <div class="card">
+            <div class="table-wrap" style="max-height:230px;overflow-y:auto">
+              <table id="importPreviewTable"></table>
+            </div>
+          </div>
+        </div>
+
+        <div id="importError" class="form-error hidden"></div>
+      </div>
+      <div class="modal-footer">
+        <span class="wa-footer-note" id="importFooterNote">Supports .xlsx, .xls, and .csv</span>
+        <button type="button" class="btn btn-secondary close-modal" data-close="importModal">Cancel</button>
+        <button type="button" class="btn btn-brand hidden" id="btnRunImport">Import Students</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
+  <script src="./store.js"></script>
+  <script src="./importer.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
