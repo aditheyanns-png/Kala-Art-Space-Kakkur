@@ -144,6 +144,9 @@
   }
 
   function readDb() {
+    if (globalScope.__KALA_REMOTE_CACHE) {
+      return globalScope.__KALA_REMOTE_CACHE;
+    }
     try {
       const raw = globalScope.localStorage.getItem(DB_KEY);
       if (!raw) return createEmptyDb();
@@ -227,6 +230,10 @@
   }
 
   function writeDb(db) {
+    if (globalScope.__KALA_REMOTE_CACHE) {
+      globalScope.__KALA_REMOTE_CACHE = db;
+      return;
+    }
     globalScope.localStorage.setItem(DB_KEY, JSON.stringify(db));
   }
 
@@ -1055,6 +1062,27 @@
     buildStudentsCsv,
     exportBackupJson,
     importBackupJson,
+    loadRemoteCache(categories, categoryIcons, students, monthlyFees) {
+      const parsed = {
+        categories: Array.isArray(categories) ? categories : [...DEFAULT_CATEGORIES],
+        categoryIcons: categoryIcons || {},
+        students: Array.isArray(students) ? students : [],
+        monthlyFees: Array.isArray(monthlyFees) ? monthlyFees : [],
+      };
+      const maxStudentId = parsed.students.reduce((m, row) => Math.max(m, Number(row.id) || 0), 0);
+      const maxFeeId = parsed.monthlyFees.reduce((m, row) => Math.max(m, Number(row.id) || 0), 0);
+      globalScope.__KALA_REMOTE_CACHE = {
+        version: 1,
+        nextStudentId: maxStudentId + 1,
+        nextMonthlyFeeId: maxFeeId + 1,
+        categories: parsed.categories,
+        categoryIcons: { ...DEFAULT_CATEGORY_ICONS, ...parsed.categoryIcons },
+        students: parsed.students,
+        monthlyFees: parsed.monthlyFees,
+        admin: null,
+      };
+      return true;
+    },
     normalizeWhatsAppPhone,
     getStudentPendingInfo,
     buildWhatsAppReminderText,

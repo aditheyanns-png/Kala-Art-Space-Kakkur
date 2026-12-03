@@ -138,95 +138,7 @@ function downloadTextFile(filename, content, mimeType) {
 }
 
 async function api(url, options = {}) {
-  const store = window.KalaStore;
-  const method = (options.method || 'GET').toUpperCase();
-  const parsedUrl = new URL(url, 'http://localhost');
-  const pathname = parsedUrl.pathname;
-  const body = options.body ? JSON.parse(options.body) : {};
-
-  if (method === 'GET' && pathname === '/api/auth/me') {
-    const admin = await store.getSessionAdmin();
-    if (!admin) return { authenticated: false };
-    return { authenticated: true, admin };
-  }
-
-  if (method === 'POST' && pathname === '/api/auth/login') {
-    const admin = await store.loginAdmin(body.username, body.password);
-    return { authenticated: true, admin };
-  }
-
-  if (method === 'POST' && pathname === '/api/auth/logout') {
-    store.logoutAdmin();
-    return { ok: true };
-  }
-
-  const sessionAdmin = await store.getSessionAdmin();
-  if (!sessionAdmin) {
-    showLoginView();
-    throw new Error('Please sign in to continue.');
-  }
-
-  if (method === 'POST' && pathname === '/api/auth/change-password') {
-    return store.changeAdminPassword(body.current_password, body.new_password);
-  }
-
-  if (method === 'GET' && pathname === '/api/summary') {
-    return store.getSummary(parsedUrl.searchParams.get('month') || '');
-  }
-
-  if (method === 'GET' && pathname === '/api/students') {
-    return {
-      students: store.listStudents({
-        category: parsedUrl.searchParams.get('category') || '',
-        search: parsedUrl.searchParams.get('search') || '',
-        status: parsedUrl.searchParams.get('status') || '',
-        month: parsedUrl.searchParams.get('month') || '',
-      }),
-    };
-  }
-
-  if (method === 'POST' && pathname === '/api/students') {
-    return { student: store.createStudent(body) };
-  }
-
-  const studentMatch = /^\/api\/students\/(\d+)$/.exec(pathname);
-  if (studentMatch) {
-    const id = Number(studentMatch[1]);
-    if (method === 'GET') {
-      const student = store.getStudentById(
-        id,
-        parsedUrl.searchParams.get('month') || ''
-      );
-      if (!student) throw new Error('Student not found.');
-      return { student };
-    }
-    if (method === 'PUT') {
-      return { student: store.updateStudent(id, body) };
-    }
-    if (method === 'DELETE') {
-      return store.deleteStudent(id);
-    }
-  }
-
-  const monthlyPostMatch = /^\/api\/students\/(\d+)\/monthly-fees$/.exec(pathname);
-  if (monthlyPostMatch && method === 'POST') {
-    return {
-      student: store.upsertMonthlyFee(Number(monthlyPostMatch[1]), body),
-    };
-  }
-
-  const monthlyDeleteMatch =
-    /^\/api\/students\/(\d+)\/monthly-fees\/(\d{4}-\d{2})$/.exec(pathname);
-  if (monthlyDeleteMatch && method === 'DELETE') {
-    return {
-      student: store.deleteMonthlyFee(
-        Number(monthlyDeleteMatch[1]),
-        monthlyDeleteMatch[2]
-      ),
-    };
-  }
-
-  throw new Error(`Unsupported operation: ${method} ${pathname}`);
+  return window.KalaSupabase.request(url, options);
 }
 
 function renderSidebarCategories() {
@@ -1597,7 +1509,7 @@ function renderCategoryManageList() {
       const errEl = document.getElementById('categoryFormError');
       errEl.classList.add('hidden');
       try {
-        window.KalaStore.deleteCategory(name);
+        await window.KalaSupabase.deleteCategory(name);
         renderCategoryManageList();
         await loadData();
         showToast(`Removed category "${name}".`);
@@ -1945,7 +1857,7 @@ async function runBulkImport() {
 
     for (const newCat of newCategories) {
       try {
-        window.KalaStore.addCategory(newCat);
+        await window.KalaSupabase.addCategory(newCat);
       } catch {
         // Already exists
       }
@@ -1953,7 +1865,10 @@ async function runBulkImport() {
 
     let importedCount = 0;
     for (const payload of ready) {
-      window.KalaStore.createStudent(payload);
+      await api('/api/students', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      });
       importedCount += 1;
     }
 
@@ -2070,7 +1985,7 @@ function setupGlobalEvents() {
     const icon = document.getElementById('newCatIcon').value;
 
     try {
-      const added = window.KalaStore.addCategory(name, icon);
+      const added = await window.KalaSupabase.addCategory(name, icon);
       document.getElementById('categoryForm').reset();
       renderCategoryManageList();
       await loadData();
@@ -2093,7 +2008,7 @@ function setupGlobalEvents() {
     ).map((el) => el.value);
 
     try {
-      const added = window.KalaStore.addCategory(name);
+      const added = await window.KalaSupabase.addCategory(name);
       input.value = '';
       renderCategoryPicker([...currentlyChecked, added.name]);
       await loadData();
@@ -2213,7 +2128,8 @@ function setupGlobalEvents() {
     if (!file) return;
     try {
       const text = await file.text();
-      const res = window.KalaStore.importBackupJson(text);
+      const parsed = JSON.parse(text);
+      const res = await window.KalaSupabase.importBackup(parsed);
       await loadData();
       showToast(
         `Restored ${res.students_count} students and ${res.monthly_fees_count} fee records.`

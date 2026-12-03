@@ -36,17 +36,17 @@
         <div class="login-form-header">
           <span class="login-pill">ADMIN ACCESS</span>
           <h2>Sign in to Studio</h2>
-          <p>Enter your administrator username and password to continue.</p>
+          <p>Enter your administrator email and password to continue.</p>
         </div>
 
         <form id="loginForm" class="login-form">
           <label class="field">
-            <span>Username</span>
+            <span>Administrator email</span>
             <input
-              type="text"
+              type="email"
               id="loginUsername"
               autocomplete="username"
-              placeholder="Enter admin username"
+              placeholder="Enter administrator email"
               required
             />
           </label>
@@ -77,7 +77,7 @@
           </button>
 
           <div class="login-hint">
-            Default credentials: <code>admin</code> / <code>kala@123</code> (you can change your password after signing in).
+            Sign in using the administrator email and password created in Supabase Authentication.
           </div>
         </form>
       </div>
@@ -679,7 +679,9 @@
   <div id="toast" class="toast hidden"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./store.js"></script>
+  <script src="./supabase-bridge.js"></script>
   <script src="./importer.js"></script>
   <script src="./app.js"></script>
 </body>
